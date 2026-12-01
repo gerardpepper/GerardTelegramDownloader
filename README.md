@@ -44,7 +44,7 @@ anche api_id e api_hash: al prossimo accesso andranno reinseriti.
 
 ### Filtro per nome
 In **Nome contiene** scrivi una o più ricerche separate da virgola o da `|` (es. `fattura, preventivo | offerta`):
-vengono scaricati solo i file che ne contengono almeno una. Lo spazio non separa: `leo ortolani` cerca le due parole
+vengono scaricati solo i file che ne contengono almeno una. Lo spazio non separa: `mario rossi` cerca le due parole
 vicine. Maiuscole e accenti non contano, e `_ - .` valgono come spazi (`Mario_Rossi.pdf` si trova cercando
 `mario rossi`). Con **cerca le parole anche nel testo del messaggio** conta anche la didascalia: utile per le foto,
 che non hanno un nome. Il filtro si combina con quello per tipo (un `.mobi` non viene scaricato se tra i tipi c'è solo

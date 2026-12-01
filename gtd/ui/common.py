@@ -141,7 +141,8 @@ def icon_button(icon: QIcon, size: int, tooltip: str = "") -> QToolButton:
 
 
 # spiegazione del filtro per nome, nell'icona ⓘ accanto al campo (schede Download e Segui)
-NAME_FILTER_HELP = N_("<b>Come funziona «Nome contiene»</b><br>Scrivi una o più ricerche separate da <b>virgola</b> o da <b>|</b>: viene scaricato ogni file che ne contiene <b>almeno una</b>.<br>Esempio: <i>Tower_Dungeon_, ortolani | zerocalcare</i><br><br>• Lo spazio non separa: «leo ortolani» cerca le due parole vicine.<br>• Maiuscole e accenti non contano; _ - . valgono come spazi («Tower_Dungeon_» trova anche «Tower Dungeon vol.05»).<br>• Con «cerca le parole anche nel testo del messaggio» conta anche la didascalia.<br>• Vale insieme ai tipi di file: per esempio un .mobi non viene scaricato se tra i tipi c'è solo «Documenti» (aggiungi mobi in «Estensioni»).<br>• Vuoto = qualsiasi nome.")
+NAME_FILTER_HELP = N_("Scrivi una o più parole separate da <b>virgola</b> o da <b>|</b>: "
+                      "viene scaricato ogni file che ne contiene <b>almeno una</b>.")
 
 
 def info_button(text: str = "") -> QToolButton:
