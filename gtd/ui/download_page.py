@@ -29,7 +29,7 @@ from ..engine import (MAX_PARALLEL, DownloadEngine, DownloadItem, JobOptions, Su
 from ..i18n import N_, tr
 from ..power import keep_awake
 from .avatars import AvatarCache, initials_icon
-from .common import confirm, file_actions, spawn
+from .common import NAME_FILTER_HELP, confirm, file_actions, info_button, name_filter_row, spawn
 from .logpanel import LogPanel
 
 if TYPE_CHECKING:
@@ -39,7 +39,7 @@ log = logging.getLogger(__name__)
 
 # le chiavi sono salvate nelle impostazioni: restano in italiano, a video passano da tr()
 PRESETS = {
-    N_("Documenti"): [".pdf", ".docx", ".epub"],
+    N_("Documenti"): [".pdf", ".docx", ".epub", ".cbz", ".cbr"],  # cbz/cbr: fumetti
     N_("Video"): [".mp4", ".mkv"],
     N_("Immagini"): [".jpg", ".jpeg", ".png"],
     N_("Archivi"): [".zip", ".rar", ".7z"],
@@ -167,11 +167,11 @@ class DownloadPage(QWidget):
         self.name_edit = QLineEdit()
         self.name_edit.setClearButtonEnabled(True)
         self._t(self.name_edit.setPlaceholderText, "es. fattura oppure preventivo, offerta")
-        self._t(self.name_edit.setToolTip,
-                "Scarica solo i file che contengono una di queste parole (separate da virgola).\n"
-                "Maiuscole e accenti non contano. Vuoto = qualsiasi nome.")
         self.name_edit.textChanged.connect(self._update_filter_summary)
-        ff.addRow(self._label("Nome contiene:"), self.name_edit)
+        name_info = info_button()
+        self._texts.append(lambda: name_info.setToolTip(tr(NAME_FILTER_HELP)))
+        self._texts.append(lambda: self.name_edit.setToolTip(tr(NAME_FILTER_HELP)))
+        ff.addRow(self._label("Nome contiene:"), name_filter_row(self.name_edit, name_info))
         self.caption_chk = QCheckBox()
         self._t(self.caption_chk.setText, "cerca le parole anche nel testo del messaggio")
         self._t(self.caption_chk.setToolTip,

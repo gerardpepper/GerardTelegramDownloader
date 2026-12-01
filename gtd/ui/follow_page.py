@@ -23,7 +23,8 @@ from ..engine import (MAX_PARALLEL, DownloadEngine, FloodGate, JobOptions, Slots
                       parse_name_filter)
 from ..i18n import N_, tr
 from ..power import keep_awake
-from .common import confirm, file_actions, icon_button, pause_icon, play_icon, spawn, stop_icon
+from .common import (NAME_FILTER_HELP, confirm, file_actions, icon_button, info_button, name_filter_row,
+                     pause_icon, play_icon, spawn, stop_icon)
 from .download_page import DUPLICATE_POLICIES, MB, PRESETS, extensions_from, filter_text
 from .logpanel import LogPanel
 
@@ -95,7 +96,8 @@ class FollowDialog(QDialog):
         self.name_edit = QLineEdit(chat.name_filter)
         self.name_edit.setPlaceholderText(tr("es. fattura oppure preventivo, offerta"))
         self.name_edit.setClearButtonEnabled(True)
-        form.addRow(tr("Nome contiene:"), self.name_edit)
+        self.name_edit.setToolTip(tr(NAME_FILTER_HELP))
+        form.addRow(tr("Nome contiene:"), name_filter_row(self.name_edit, info_button(tr(NAME_FILTER_HELP))))
         self.caption_chk = QCheckBox(tr("cerca le parole anche nel testo del messaggio"))
         self.caption_chk.setChecked(chat.name_in_caption)
         form.addRow("", self.caption_chk)

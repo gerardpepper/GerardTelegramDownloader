@@ -73,8 +73,9 @@ def _fold(text: str) -> str:
 
 
 def parse_name_filter(text: str) -> list[str]:
-    """«fattura, preventivo» → parole da cercare (basta che ne compaia una). Le virgole separano, gli spazi no."""
-    return [w for w in (_fold(part) for part in re.split(r"[,;]+", text)) if w]
+    """«fattura, preventivo | offerta» → parole da cercare (basta che ne compaia una).
+    Separano virgola, punto e virgola e | (anche «||»); gli spazi no."""
+    return [w for w in (_fold(part) for part in re.split(r"[,;|]+", text)) if w]
 
 
 def sha256_file(path: Path) -> str:

@@ -267,8 +267,6 @@ STRINGS: dict[str, str] = {
         "Vuelvo a seguir {n} chats (recupero los archivos llegados mientras la app estaba cerrada)",
     "Scarica anche i file già presenti nella chat":
         "Descargar también los archivos que ya están en el chat",
-    "Scarica solo i file che contengono una di queste parole (separate da virgola).\nMaiuscole e accenti non contano. Vuoto = qualsiasi nome.":
-        "Descarga solo los archivos que contienen una de estas palabras (separadas por comas).\nMayúsculas y acentos no importan. Vacío = cualquier nombre.",
     "Scarico {done} di {total} file ({percent}%)":
         "Descargando {done} de {total} archivos ({percent}%)",
     "Segui":
@@ -397,4 +395,6 @@ STRINGS: dict[str, str] = {
         'Vuelvo a leer todo «{source}» desde el principio y descargo solo los archivos nunca descargados (por ejemplo los que cumplen filtros nuevos).\nLos archivos ya descargados se omiten, aunque ya no estén en la carpeta. En un chat grande la lectura tarda unos minutos.',
     "Il PC si spegnerà tra 2 minuti. Per annullare chiudi l'app.":
         'El PC se apagará en 2 minutos. Para cancelar, cierra la app.',
+    "<b>Come funziona «Nome contiene»</b><br>Scrivi una o più ricerche separate da <b>virgola</b> o da <b>|</b>: viene scaricato ogni file che ne contiene <b>almeno una</b>.<br>Esempio: <i>Tower_Dungeon_, ortolani | zerocalcare</i><br><br>• Lo spazio non separa: «leo ortolani» cerca le due parole vicine.<br>• Maiuscole e accenti non contano; _ - . valgono come spazi («Tower_Dungeon_» trova anche «Tower Dungeon vol.05»).<br>• Con «cerca le parole anche nel testo del messaggio» conta anche la didascalia.<br>• Vale insieme ai tipi di file: per esempio un .mobi non viene scaricato se tra i tipi c'è solo «Documenti» (aggiungi mobi in «Estensioni»).<br>• Vuoto = qualsiasi nome.":
+        '<b>Cómo funciona «El nombre contiene»</b><br>Escribe una o más búsquedas separadas por <b>coma</b> o por <b>|</b>: se descarga cada archivo que contenga <b>al menos una</b>.<br>Ejemplo: <i>Tower_Dungeon_, ortolani | zerocalcare</i><br><br>• El espacio no separa: «leo ortolani» busca las dos palabras juntas.<br>• Mayúsculas y acentos no importan; _ - . cuentan como espacios («Tower_Dungeon_» también encuentra «Tower Dungeon vol.05»).<br>• Con «buscar las palabras también en el texto del mensaje» cuenta también el pie de foto.<br>• Se combina con los tipos de archivo: por ejemplo un .mobi no se descarga si el único tipo es «Documentos» (añade mobi en «Extensiones»).<br>• Vacío = cualquier nombre.',
 }

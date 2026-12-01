@@ -219,6 +219,9 @@ class EngineTest(unittest.TestCase):
                 make_msg(3, "altro.pdf", b"c" * 50, caption="niente"),
                 make_msg(4, "preventivo-mario.epub", b"d" * 50)]
         self.assertEqual(parse_name_filter(" gianfelice , Preventivo Mario;"), ["gianfelice", "preventivo mario"])
+        # anche | e || separano; lo spazio no; _ e il trattino finale non contano
+        self.assertEqual(parse_name_filter("Tower_Dungeon_ || ortolani | Zerocalcare"),
+                         ["tower dungeon", "ortolani", "zerocalcare"])
         s, _ = self.run_job(FakeClient(msgs), folder_by_source=False,
                             name_words=parse_name_filter("gianfelice, preventivo mario"))
         self.assertEqual(sorted(p.name for p in self.dest.iterdir()),

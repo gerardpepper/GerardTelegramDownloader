@@ -5,10 +5,11 @@ import logging
 from typing import Callable
 
 from PyQt6.QtCore import QPointF, QRectF, QSize, Qt
-from PyQt6.QtGui import QColor, QGuiApplication, QIcon, QPainter, QPalette, QPen, QPixmap
-from PyQt6.QtWidgets import QApplication, QCheckBox, QHBoxLayout, QMessageBox, QToolButton, QWidget
+from PyQt6.QtGui import QColor, QCursor, QGuiApplication, QIcon, QPainter, QPalette, QPen, QPixmap
+from PyQt6.QtWidgets import (QApplication, QCheckBox, QHBoxLayout, QMessageBox, QStyle, QToolButton, QToolTip,
+                             QWidget)
 
-from ..i18n import tr
+from ..i18n import N_, tr
 
 log = logging.getLogger(__name__)
 _tasks: set[asyncio.Task] = set()
@@ -137,6 +138,33 @@ def icon_button(icon: QIcon, size: int, tooltip: str = "") -> QToolButton:
     button.setAutoRaise(True)
     button.setToolTip(tooltip)
     return button
+
+
+# spiegazione del filtro per nome, nell'icona ⓘ accanto al campo (schede Download e Segui)
+NAME_FILTER_HELP = N_("<b>Come funziona «Nome contiene»</b><br>Scrivi una o più ricerche separate da <b>virgola</b> o da <b>|</b>: viene scaricato ogni file che ne contiene <b>almeno una</b>.<br>Esempio: <i>Tower_Dungeon_, ortolani | zerocalcare</i><br><br>• Lo spazio non separa: «leo ortolani» cerca le due parole vicine.<br>• Maiuscole e accenti non contano; _ - . valgono come spazi («Tower_Dungeon_» trova anche «Tower Dungeon vol.05»).<br>• Con «cerca le parole anche nel testo del messaggio» conta anche la didascalia.<br>• Vale insieme ai tipi di file: per esempio un .mobi non viene scaricato se tra i tipi c'è solo «Documenti» (aggiungi mobi in «Estensioni»).<br>• Vuoto = qualsiasi nome.")
+
+
+def info_button(text: str = "") -> QToolButton:
+    """Icona ⓘ: la spiegazione compare passandoci sopra con il mouse o facendo clic."""
+    button = QToolButton()
+    button.setIcon(QApplication.style().standardIcon(QStyle.StandardPixmap.SP_MessageBoxInformation))
+    button.setIconSize(QSize(16, 16))
+    button.setAutoRaise(True)
+    button.setCursor(Qt.CursorShape.WhatsThisCursor)
+    button.setToolTip(text)
+    button.clicked.connect(lambda: QToolTip.showText(QCursor.pos(), button.toolTip(), button))
+    return button
+
+
+def name_filter_row(edit: QWidget, info: QToolButton) -> QWidget:
+    """Campo «Nome contiene» con l'icona ⓘ alla sua destra."""
+    row = QWidget()
+    h = QHBoxLayout(row)
+    h.setContentsMargins(0, 0, 0, 0)
+    h.setSpacing(4)
+    h.addWidget(edit, 1)
+    h.addWidget(info)
+    return row
 
 
 def file_actions(on_retry: Callable[[], None], on_drop: Callable[[], None]) -> QWidget:

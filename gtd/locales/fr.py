@@ -267,8 +267,6 @@ STRINGS: dict[str, str] = {
         "Reprise du suivi de {n} discussions (récupération des fichiers arrivés pendant que l'application était fermée)",
     "Scarica anche i file già presenti nella chat":
         "Télécharger aussi les fichiers déjà présents dans la discussion",
-    "Scarica solo i file che contengono una di queste parole (separate da virgola).\nMaiuscole e accenti non contano. Vuoto = qualsiasi nome.":
-        "Télécharge uniquement les fichiers contenant l'un de ces mots (séparés par des virgules).\nMajuscules et accents sont ignorés. Vide = n'importe quel nom.",
     "Scarico {done} di {total} file ({percent}%)":
         "Téléchargement {done} sur {total} fichiers ({percent}%)",
     "Segui":
@@ -397,4 +395,6 @@ STRINGS: dict[str, str] = {
         "Je relis tout «{source}» depuis le début et je ne télécharge que les fichiers jamais téléchargés (par exemple ceux qui correspondent à de nouveaux filtres).\nLes fichiers déjà téléchargés sont ignorés, même s'ils ne sont plus dans le dossier. Sur une grande discussion, la lecture prend quelques minutes.",
     "Il PC si spegnerà tra 2 minuti. Per annullare chiudi l'app.":
         "Le PC s'éteindra dans 2 minutes. Pour annuler, fermez l'application.",
+    "<b>Come funziona «Nome contiene»</b><br>Scrivi una o più ricerche separate da <b>virgola</b> o da <b>|</b>: viene scaricato ogni file che ne contiene <b>almeno una</b>.<br>Esempio: <i>Tower_Dungeon_, ortolani | zerocalcare</i><br><br>• Lo spazio non separa: «leo ortolani» cerca le due parole vicine.<br>• Maiuscole e accenti non contano; _ - . valgono come spazi («Tower_Dungeon_» trova anche «Tower Dungeon vol.05»).<br>• Con «cerca le parole anche nel testo del messaggio» conta anche la didascalia.<br>• Vale insieme ai tipi di file: per esempio un .mobi non viene scaricato se tra i tipi c'è solo «Documenti» (aggiungi mobi in «Estensioni»).<br>• Vuoto = qualsiasi nome.":
+        "<b>Fonctionnement de «Le nom contient»</b><br>Saisissez une ou plusieurs recherches séparées par une <b>virgule</b> ou par <b>|</b> : chaque fichier qui en contient <b>au moins une</b> est téléchargé.<br>Exemple : <i>Tower_Dungeon_, ortolani | zerocalcare</i><br><br>• L'espace ne sépare pas : «leo ortolani» cherche les deux mots côte à côte.<br>• Majuscules et accents sont ignorés ; _ - . comptent comme des espaces («Tower_Dungeon_» trouve aussi «Tower Dungeon vol.05»).<br>• Avec «chercher aussi les mots dans le texte du message», la légende compte aussi.<br>• Le filtre s'ajoute aux types de fichiers : par exemple un .mobi n'est pas téléchargé si le seul type est «Documents» (ajoutez mobi dans «Extensions»).<br>• Vide = n'importe quel nom.",
 }
