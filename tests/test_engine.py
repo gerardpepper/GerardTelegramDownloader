@@ -587,6 +587,31 @@ class EngineTest(unittest.TestCase):
         self.assertEqual((s.completed, s.failed), (0, 0))
         self.assertIn(self.msgs[0].id, self.db.pending_msg_ids(self._chat_id()))  # ripreso al prossimo giro
 
+    def test_interrupted_rescan_is_resumed(self):
+        """«Ricontrolla da capo» interrotto (app chiusa): resta segnato e riparte dal punto raggiunto."""
+        chat = self._chat_id()
+
+        async def stop_at_once(engine):
+            await asyncio.sleep(0)
+            engine.cancel()
+
+        self.run_with(FakeClient(self.msgs), Recorder(), stop_at_once, follow=True, folder_by_source=False)
+        self.assertEqual(self.db.rescan_from(chat), 0)  # iniziato, non finito
+
+        client = FakeClient(self.msgs)
+        rec = Recorder()
+
+        async def stop_after_scan(engine):
+            while "fine analisi" not in client.events:
+                await asyncio.sleep(0.01)
+            await asyncio.sleep(0.3)
+            engine.cancel()
+
+        s = self.run_with(client, rec, stop_after_scan, follow=True, folder_by_source=False, scan_from=1)
+        self.assertEqual(s.scanned, 2)  # solo i messaggi dopo il punto raggiunto
+        self.assertTrue(any("Riprendo la lettura completa" in t for _, t in rec.logs))
+        self.assertIsNone(self.db.rescan_from(chat))  # lettura completa finita
+
     def test_dropped_file_leaves_the_queue_for_good(self):
         client = FakeClient([self.msgs[0], self.msgs[2]], stall_once=True)  # il primo resta appeso
         started, finished = [], []

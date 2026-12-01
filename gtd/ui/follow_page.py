@@ -190,6 +190,7 @@ class _FollowRun:
         self.page = page
         self.chat = chat
         self.with_history = with_history  # solo al primo giro dopo l'aggiunta
+        self.full_scan = False  # il giro in corso legge tutta la chat (avviso a fine lettura)
         self.engine: DownloadEngine | None = None
         self.task: asyncio.Task | None = None
         self.stop_event = asyncio.Event()
@@ -250,6 +251,12 @@ class _FollowRun:
     def scan_progress(self, scanned: int, found: int, finished: bool) -> None:
         if not finished:
             self.set_state(N_("Analisi: {scanned} messaggi letti, {found} file"), scanned=scanned, found=found)
+        elif self.full_scan:
+            # durante la lettura completa nessun avviso per i singoli file: uno solo alla fine
+            self.full_scan = False
+            self.page.notify(tr("Lettura completa terminata"),
+                             tr("«{source}»: letti tutti i messaggi, {n} file da scaricare",
+                                source=self.chat.name, n=found))
 
     def overall(self, done_files: int, total_files: int, done_bytes: int, total_bytes: int) -> None:
         self.done, self.total, self.done_bytes, self.total_bytes = done_files, total_files, done_bytes, total_bytes
@@ -785,13 +792,15 @@ class FollowPage(QWidget):
         """Un giro del motore: analisi dei messaggi nuovi e poi ascolto. True se fermato da te."""
         chat = run.chat
         peer_id = utils.get_peer_id(entity)
-        full_scan = run.with_history
-        if not run.with_history and not self.win.db.last_msg_id(peer_id):
+        interrupted = None if run.with_history else self.win.db.rescan_from(peer_id)
+        full_scan = run.with_history or interrupted is not None  # lettura completa nuova o da riprendere
+        if not full_scan and not self.win.db.last_msg_id(peer_id):
             # mai vista prima: si parte da adesso, senza scaricare tutta la storia della chat
             latest = await self.client.get_messages(entity, limit=1)
             if latest:
                 self.win.db.set_last_msg_id(peer_id, latest[0].id)
         run.with_history = False
+        run.full_scan = full_scan
         opts = JobOptions(
             entity=entity, source_name=chat.name, destination=Path(chat.destination),
             extensions=extensions_from(chat.presets, chat.custom_extensions),
@@ -799,7 +808,8 @@ class FollowPage(QWidget):
             folder_by_source=chat.folder_by_source, folder_by_type=chat.folder_by_type,
             folder_by_date=chat.folder_by_date, parallel=self.slots.limit,
             duplicate_policy=chat.duplicate_policy, skip_duplicates=chat.skip_duplicates,
-            skip_downloaded=chat.skip_downloaded, follow=True, resume_from_last=not full_scan)
+            skip_downloaded=chat.skip_downloaded, follow=True, resume_from_last=not full_scan,
+            scan_from=interrupted or 0)
         run.engine = DownloadEngine(self.client, self.win.db, run, slots=self.slots, flood=self.flood)
         if run.stopping:  # fermata mentre si risolveva la chat
             return True

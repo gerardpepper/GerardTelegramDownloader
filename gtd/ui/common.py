@@ -60,6 +60,11 @@ def confirm(parent: QWidget, title: str, text: str, yes: str, checkbox: QCheckBo
     if checkbox is not None:
         box.setCheckBox(checkbox)
     box.exec()
+    if checkbox is not None:
+        # la finestra di dialogo distrugge la casella insieme a sé: la si stacca così chi chiama può ancora
+        # leggerla (prima chiudere l'app con «Non chiedere più» faceva un errore che la chiudeva di colpo)
+        box.setCheckBox(None)
+        checkbox.setParent(None)
     return box.clickedButton() is ok
 
 

@@ -27,7 +27,8 @@ CREATE TABLE IF NOT EXISTS known_files (
 );
 CREATE TABLE IF NOT EXISTS chats (
     chat_id     INTEGER PRIMARY KEY,
-    last_msg_id INTEGER NOT NULL           -- ultimo messaggio già analizzato (per seguire la chat)
+    last_msg_id INTEGER NOT NULL,          -- ultimo messaggio già analizzato (per seguire la chat)
+    rescan_from INTEGER                    -- lettura completa in corso: riprende dopo questo messaggio
 );
 """
 
@@ -59,6 +60,9 @@ class StateDB:
         for column, sql in _MIGRATIONS:
             if column not in columns:
                 self.conn.execute(sql)
+        chat_columns = {row["name"] for row in self.conn.execute("PRAGMA table_info(chats)")}
+        if "rescan_from" not in chat_columns:
+            self.conn.execute("ALTER TABLE chats ADD COLUMN rescan_from INTEGER")
         for sql in _INDEXES:
             self.conn.execute(sql)
         self.conn.commit()
@@ -134,6 +138,19 @@ class StateDB:
         self.conn.execute(
             """INSERT INTO chats (chat_id, last_msg_id) VALUES (?, ?)
                ON CONFLICT(chat_id) DO UPDATE SET last_msg_id=MAX(last_msg_id, excluded.last_msg_id)""",
+            (chat_id, msg_id))
+        self.conn.commit()
+
+    def rescan_from(self, chat_id: int) -> int | None:
+        """Lettura completa della chat iniziata e non finita (app chiusa, chat fermata): da dove riprenderla."""
+        row = self.conn.execute("SELECT rescan_from FROM chats WHERE chat_id=?", (chat_id,)).fetchone()
+        return row["rescan_from"] if row else None
+
+    def set_rescan_from(self, chat_id: int, msg_id: int | None) -> None:
+        """None = nessuna lettura completa in sospeso."""
+        self.conn.execute(
+            """INSERT INTO chats (chat_id, last_msg_id, rescan_from) VALUES (?, 0, ?)
+               ON CONFLICT(chat_id) DO UPDATE SET rescan_from=excluded.rescan_from""",
             (chat_id, msg_id))
         self.conn.commit()
 

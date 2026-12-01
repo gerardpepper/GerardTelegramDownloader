@@ -188,6 +188,7 @@ class JobOptions:
     skip_downloaded: bool = True    # salta i file già scaricati in passato anche se non sono più nella cartella
     follow: bool = False            # dopo l'analisi resta in ascolto dei nuovi messaggi
     resume_from_last: bool = False  # analizza solo dopo l'ultimo messaggio visto (+ i file rimasti in sospeso)
+    scan_from: int = 0              # lettura completa: riprende dopo questo messaggio (ricontrollo interrotto)
 
 
 @dataclass
@@ -254,7 +255,8 @@ class DownloadEngine:
         self._wake = asyncio.Event()
         self._cancel_event = asyncio.Event()
         self._cancelled = False
-        self._active: dict[int, DownloadItem] = {}  # file in lavorazione (per fermarli subito con cancel)
+        self._active: dict[int, DownloadItem] = {}
+        self._rescanning = False  # file in lavorazione (per fermarli subito con cancel)
         # condivisi se più motori lavorano insieme sullo stesso account
         self._flood = flood or FloodGate()
         self._slots = slots or Slots()
@@ -473,12 +475,21 @@ class DownloadEngine:
         requeue: asyncio.Task | None = None
         try:
             after_id = 0
+            self._rescanning = opts.follow and not opts.resume_from_last
+            if self._rescanning:
+                # lettura completa di una chat seguita: si ricorda fin dove è arrivata, così se l'app viene chiusa
+                # (o la chat fermata) a metà riprende da lì invece di leggere solo i messaggi nuovi
+                after_id = opts.scan_from
+                self.db.set_rescan_from(chat_id, after_id)
             if opts.resume_from_last:
                 after_id = self.db.last_msg_id(chat_id)
                 # i sospesi possono essere decine di migliaia: si rimettono in coda poco alla volta,
                 # intanto si controllano i messaggi nuovi
                 requeue = asyncio.create_task(self._requeue_pending(opts, chat_id, summary, queue))
-            if after_id:
+            if self._rescanning and after_id:
+                self.l.log("info", tr("Riprendo la lettura completa di «{source}» interrotta al messaggio {msg_id}",
+                                       source=opts.source_name, msg_id=after_id))
+            elif after_id:
                 self.l.log("info", tr("«{source}»: controllo dei messaggi arrivati dopo l'ultimo visto",
                                        source=opts.source_name))
             else:
@@ -557,6 +568,8 @@ class DownloadEngine:
                         self._enqueue(item, summary, queue)
                     if summary.scanned % 200 == 0:
                         self.db.set_last_msg_id(chat_id, last_id)
+                        if self._rescanning and not incremental:
+                            self.db.set_rescan_from(chat_id, last_id)
                         if not incremental:
                             self.l.scan_progress(summary.scanned, summary.queued, False)
                 break
@@ -572,6 +585,9 @@ class DownloadEngine:
                 await self._sleep(delay)
         self._last_id = max(self._last_id, last_id)
         self.db.set_last_msg_id(chat_id, self._last_id)
+        if self._rescanning and not incremental:
+            self.db.set_rescan_from(chat_id, None)  # lettura completa finita
+            self._rescanning = False
         if not incremental:
             self.l.scan_progress(summary.scanned, summary.queued, True)
             self._emit_overall(force=True)

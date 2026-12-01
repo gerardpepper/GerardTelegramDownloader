@@ -397,4 +397,10 @@ STRINGS: dict[str, str] = {
         'El PC se apagará en 2 minutos. Para cancelar, cierra la app.',
     'Scrivi una o più parole separate da <b>virgola</b> o da <b>|</b>: viene scaricato ogni file che ne contiene <b>almeno una</b>.':
         'Escribe una o más palabras separadas por <b>coma</b> o por <b>|</b>: se descarga cada archivo que contenga <b>al menos una</b>.',
+    'Riprendo la lettura completa di «{source}» interrotta al messaggio {msg_id}':
+        'Reanudo la lectura completa de «{source}», interrumpida en el mensaje {msg_id}',
+    'Lettura completa terminata':
+        'Lectura completa terminada',
+    '«{source}»: letti tutti i messaggi, {n} file da scaricare':
+        '«{source}»: todos los mensajes leídos, {n} archivos por descargar',
 }
