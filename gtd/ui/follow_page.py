@@ -336,10 +336,8 @@ class FollowPage(QWidget):
         self._controls: dict[int, tuple[QToolButton, QToolButton]] = {}  # id(FollowedChat) → (pausa, avvia/ferma)
         v.addWidget(self.table, 2)
 
-        # avanzamento di tutte le chat seguite insieme (come nella scheda Download)
-        self.overall_bar = QProgressBar(maximum=1000)
-        self.overall_bar.setFormat("%p%")
-        v.addWidget(self.overall_bar)
+        # riepilogo di tutte le chat seguite insieme: file, byte e velocità. Niente barra generale: con le chat
+        # seguite il totale cresce sempre e non arriva mai al 100%; contano le barre dei singoli file
         self.overall_label = QLabel()
         v.addWidget(self.overall_label)
         self._speed_samples: deque[tuple[float, int]] = deque(maxlen=200)
@@ -825,7 +823,6 @@ class FollowPage(QWidget):
         total = sum(r.total for r in runs)
         done_bytes = sum(r.done_bytes for r in runs)
         total_bytes = sum(r.total_bytes for r in runs)
-        self.overall_bar.setValue(int(done_bytes * 1000 / total_bytes) if total_bytes else 0)
         if not runs:
             self._speed_samples.clear()
             self.overall_label.setText("")
